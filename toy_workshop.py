@@ -58,8 +58,18 @@ class ToyWorkshop:
                                       "we currently have", toy["stock"],
                                       "of this item in stock.")
 
-                                order = input("How many would you like to order? ")
-                                order = int(order)
+                                try:
+                                    order = int(input(
+                                        "How many would you like to order? "
+                                    ))
+
+                                    if order <= 0:
+                                        print("Order must be greater than zero.")
+                                        break
+
+                                except ValueError:
+                                    print("Please enter a valid number.")
+                                    break
 
                                 print("Ordering", order, "of", toy["name"])
 
@@ -88,10 +98,105 @@ class ToyWorkshop:
                             print("Product ID not found")
 
                     elif option == '2' or option == 'Add new product':
-                        pass
+                        newitemnm = input(
+                            "Please enter the name of the new product: "
+                        )
+
+                        newitemcat = input(
+                            "Please enter the category of the new product: "
+                        )
+
+                        try:
+                            newitemcost = float(input(
+                                "Please enter the cost of the new item: "
+                            ))
+
+                            startorder = int(input(
+                                "How many shall we order? "
+                            ))
+
+                            if newitemcost < 0 or startorder < 0:
+                                print("Cost and stock cannot be negative.")
+                                continue
+
+                        except ValueError:
+                            print("Please enter valid numerical values.")
+                            continue
+
+                        # Generate a unique product ID
+                        ids = [int(toy["id"]) for toy in toys]
+                        new_id = max(ids, default=0) + 1
+
+                        # Create the new product
+                        new_product = {
+                            "id": str(new_id),
+                            "name": newitemnm,
+                            "stock": startorder,
+                            "cost": newitemcost,
+                            "category": newitemcat
+                        }
+
+                        # Append the product to the CSV file
+                        with open("toyroster.csv", "a", newline="") as file:
+                            writer = csv.DictWriter(
+                                file,
+                                fieldnames=[
+                                    "id",
+                                    "name",
+                                    "stock",
+                                    "cost",
+                                    "category"
+                                ]
+                            )
+
+                            writer.writerow(new_product)
+
+                        # Update the current list of toys
+                        toys.append(new_product)
+
+                        print("New product successfully added!")
+                        print("Product ID:", new_id)
 
                     elif option == '3' or option == 'Delete product':
-                        pass
+                        product_id = input(
+                            "Enter the ID of the product you wish to delete: "
+                        )
+
+                        for toy in toys:
+                            if toy["id"] == product_id:
+                                print("Selected:", toy["name"])
+
+                                confirm = input(
+                                    "Are you sure you want to delete this product? (y/n): "
+                                )
+
+                                if confirm.lower() == "y":
+                                    toys.remove(toy)
+
+                                    with open("toyroster.csv", "w", newline="") as file:
+                                        writer = csv.DictWriter(
+                                            file,
+                                            fieldnames=[
+                                                "id",
+                                                "name",
+                                                "stock",
+                                                "cost",
+                                                "category"
+                                            ]
+                                        )
+
+                                        writer.writeheader()
+                                        writer.writerows(toys)
+
+                                    print("Product successfully deleted!")
+
+                                else:
+                                    print("Deletion cancelled.")
+
+                                break
+
+                        else:
+                            print("Product ID not found.")
 
                     elif option == '4' or option == 'Back':
                         break
@@ -121,7 +226,9 @@ class ToyWorkshop:
                         else:
                             category = "Very Bad"
 
-                        print(row["Name"], "|", category, "|", row["Toy_Wanted"])
+                        print(row["Name"], "|",
+                              category, "|",
+                              row["Toy_Wanted"])
 
             elif option == '4' or option == 'Return to Directory':
                 print("Returning to Directory...")
