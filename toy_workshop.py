@@ -9,7 +9,9 @@ class ToyWorkshop:
         os.system("cls")
         print("Welcome to the Toy Workshop")
         time.sleep(1)
+        self.toymenu()
 
+    def toymenu(self):
         while True:
             option = input(
                 "Menu\n"

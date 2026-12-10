@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>Santa's Directory - Login</title>
+
+    <!-- Bootstrap core CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link href="login.css" rel="stylesheet">
+</head>
+
+<body class="text-center">
+
+    <form class="form-signin">
+
+        <img class="mb-4"
+             src="https://getbootstrap.com/docs/4.0/assets/brand/bootstrap-solid.svg"
+             alt="Bootstrap"
+             width="72"
+             height="72">
+
+        <h1 class="h3 mb-3 font-weight-normal">Welcome to the North Pole CRM</h1>
+
+        <label for="inputEmail" class="sr-only">Email address</label>
+
+        <input type="email"
+               id="inputEmail"
+               name="email"
+               class="form-control"
+               placeholder="Email address"
+               required
+               autofocus>
+
+        <div>
+        <label for="password2" class="form-label">Password</label>
+        <input type="password" class="form-control" id="password2" placeholder="Enter password">
+        <div class="strength" data-bs-strength>
+        <div class="strength-segment"></div>
+        <div class="strength-segment"></div>
+        <div class="strength-segment"></div>
+        <div class="strength-segment"></div>
+      </div>
+      <span class="strength-text"></span>
+      </div>
+
+        <input type="password"
+               id="inputPassword"
+               name="password"
+               class="form-control"
+               placeholder="Password"
+               required>
+
+        <div class="checkbox mb-3">
+            <label>
+                <input type="checkbox" name="remember" value="remember-me">
+                Remember me
+            </label>
+        </div>
+
+        <button class="btn btn-lg btn-primary btn-block" type="submit">
+            Sign in
+        </button>
+
+        <p class="mt-5 mb-3 text-muted">
+            &copy; Santa's Directory 2026
+        </p>
+
+    </form>
+
+</body>
+</html>

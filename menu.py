@@ -19,7 +19,6 @@ class Menu:
 
         self.name = input("What is your name?\n\nYou: ")
 
-        print("Hello", self.name, "Welcome to the program")
         time.sleep(1)
         while True:
           choice = input("What would you like to do today?\n"
@@ -81,6 +80,7 @@ class Menu:
             print("Loading Toys...")
             time.sleep(1)
             ToyWorkshop()
+            
           elif option == '3' or option == 'Exit':
             print("Closing...")
             time.sleep(2)
