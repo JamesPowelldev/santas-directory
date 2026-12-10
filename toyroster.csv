@@ -1,2 +1,11 @@
 id,name,stock,cost,category
-1,Lego,10,43.99,Construction
+1,Lego,20,43.99,Construction
+2,Teddy Bear,25,14.99,Soft Toys
+3,Remote Control Car,8,29.99,Electronics
+4,Barbie Doll,15,19.99,Dolls
+5,Football,30,12.99,Sports
+6,Monopoly,12,24.99,Board Games
+7,Hot Wheels,50,4.99,Vehicles
+8,Puzzle,18,9.99,Puzzles
+9,Nerf Blaster,3,34.99,Action Toys
+10,Train Set,0,49.99,Construction

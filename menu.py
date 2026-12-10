@@ -8,6 +8,7 @@ from toy_workshop import ToyWorkshop
 
 class Menu:
     def __init__(self):
+        #probably should make a csv file, works for now. 
         self.accounts = {
             'dave': 'pass',
             'santa': 'hohoho',
