@@ -1,7 +1,9 @@
+
 import csv
 import time
 import datetime
 import os
+import sqlite3
 
 
 class ToyWorkshop:
@@ -22,24 +24,28 @@ class ToyWorkshop:
             )
 
             if option == '1' or option == 'View Active Toy Roster':
-                with open("toyroster.csv", "r") as file:
-                    reader = csv.DictReader(file)
+                con = sqlite3.connect("toyroster.db")
+                cur = con.cursor()
 
-                    for row in reader:
-                        print("ID:", row["id"], "|",
-                              "Name:", row["name"], "|",
-                              "Count:", row["stock"])
+                res = cur.execute("SELECT * FROM toys")
+
+                os.system("cls")
+
+                print("=== Toys ===")
+                for row in cur.fetchall():
+                    print(row)
+                con.close()
 
             elif option == '2' or option == 'Stock':
-                with open("toyroster.csv", "r") as file:
-                    reader = csv.DictReader(file)
-                    toys = list(reader)
+                con = sqlite3.connect("toyroster.db")
+                cur = con.cursor()
+                res = cur.execute("SELECT id, name, stock FROM toys")
 
                 while True:
-                    for toy in toys:
-                        print("ID:", toy["id"],
-                              "Item:", toy["name"],
-                              "| Stock Count:", toy["stock"])
+                    cur.execute("SELECT id, name, stock FROM toys")
+
+                    for row in cur.fetchall():
+                        print(row)
 
                     option = input(
                         "\nWhat would you like to do?\n"
@@ -50,54 +56,16 @@ class ToyWorkshop:
                     )
 
                     if option == '1' or option == 'Buy Stock':
-                        product_id = input(
-                            "Select the ID of the product you would like to order: "
+                        product_id = int(input("Select product ID: "))
+
+                        quantity = int(input("How many would you like to order? "))
+
+                        cur.execute(
+                            "UPDATE toys SET stock = stock + ? WHERE id = ?",
+                            (quantity, product_id)
                         )
 
-                        for toy in toys:
-                            if toy["id"] == product_id:
-                                print("Selected", toy["name"],
-                                      "we currently have", toy["stock"],
-                                      "of this item in stock.")
-
-                                try:
-                                    order = int(input(
-                                        "How many would you like to order? "
-                                    ))
-
-                                    if order <= 0:
-                                        print("Order must be greater than zero.")
-                                        break
-
-                                except ValueError:
-                                    print("Please enter a valid number.")
-                                    break
-
-                                print("Ordering", order, "of", toy["name"])
-
-                                toy["stock"] = int(toy["stock"]) + order
-
-                                with open("toyroster.csv", "w", newline="") as file:
-                                    writer = csv.DictWriter(
-                                        file,
-                                        fieldnames=[
-                                            "id",
-                                            "name",
-                                            "stock",
-                                            "cost",
-                                            "category"
-                                        ]
-                                    )
-
-                                    writer.writeheader()
-                                    writer.writerows(toys)
-
-                                print("We now have", toy["stock"])
-                                print("Stock successfully updated!")
-                                break
-
-                        else:
-                            print("Product ID not found")
+                        con.commit()
 
                     elif option == '2' or option == 'Add new product':
                         newitemnm = input(
@@ -125,80 +93,25 @@ class ToyWorkshop:
                             print("Please enter valid numerical values.")
                             continue
 
-                        # Generate a unique product ID
-                        ids = [int(toy["id"]) for toy in toys]
-                        new_id = max(ids, default=0) + 1
-
-                        # Create the new product
-                        new_product = {
-                            "id": str(new_id),
-                            "name": newitemnm,
-                            "stock": startorder,
-                            "cost": newitemcost,
-                            "category": newitemcat
-                        }
-
-                        # Append the product to the CSV file
-                        with open("toyroster.csv", "a", newline="") as file:
-                            writer = csv.DictWriter(
-                                file,
-                                fieldnames=[
-                                    "id",
-                                    "name",
-                                    "stock",
-                                    "cost",
-                                    "category"
-                                ]
-                            )
-
-                            writer.writerow(new_product)
-
-                        # Update the current list of toys
-                        toys.append(new_product)
-
-                        print("New product successfully added!")
-                        print("Product ID:", new_id)
-
-                    elif option == '3' or option == 'Delete product':
-                        product_id = input(
-                            "Enter the ID of the product you wish to delete: "
+                        res = cur.execute(
+                            'INSERT INTO toys (name, stock, cost, category) VALUES(?,?,?,?)',
+                            (newitemnm, startorder, newitemcost, newitemcat)
                         )
 
-                        for toy in toys:
-                            if toy["id"] == product_id:
-                                print("Selected:", toy["name"])
+                        con.commit()
 
-                                confirm = input(
-                                    "Are you sure you want to delete this product? (y/n): "
-                                )
+                        print("New product successfully added!")
 
-                                if confirm.lower() == "y":
-                                    toys.remove(toy)
+                    elif option == '3' or option == 'Delete product':
+                        remid = input("Enter ID you'd like to remove: ")
 
-                                    with open("toyroster.csv", "w", newline="") as file:
-                                        writer = csv.DictWriter(
-                                            file,
-                                            fieldnames=[
-                                                "id",
-                                                "name",
-                                                "stock",
-                                                "cost",
-                                                "category"
-                                            ]
-                                        )
+                        res = cur.execute(
+                            "DELETE FROM toys WHERE id = ?", (remid,)
+                        )
 
-                                        writer.writeheader()
-                                        writer.writerows(toys)
+                        con.commit()
 
-                                    print("Product successfully deleted!")
-
-                                else:
-                                    print("Deletion cancelled.")
-
-                                break
-
-                        else:
-                            print("Product ID not found.")
+                        print("Product successfully deleted!")
 
                     elif option == '4' or option == 'Back':
                         break
@@ -209,28 +122,90 @@ class ToyWorkshop:
                     input("\nPress Enter to return to Stock...")
                     os.system("cls")
 
+                con.close()
+
             elif option == '3' or option == 'View Christmas Wishes':
-                with open("list.csv", "r") as file:
-                    reader = csv.DictReader(file)
+                os.system("cls")
 
-                    for row in reader:
-                        Niceness = row["Niceness_Rating"]
-                        Niceness = int(Niceness)
+                print("=== Christmas Wish Review ===")
 
-                        if Niceness >= 9:
-                            category = "Very Good"
-                        elif Niceness >= 7:
-                            category = "Good"
-                        elif Niceness >= 4:
-                            category = "Mild"
-                        elif Niceness >= 2:
-                            category = "Bad"
+                wish_option = input(
+                    "\nSelect a category to review:\n"
+                    "1) All Children\n"
+                    "2) Excellent\n"
+                    "3) Nice\n"
+                    "4) Mean\n"
+                    "5) Naughty\n"
+                    "6) Back\n"
+                    "\nSelection: "
+                )
+
+                categories = {
+                    '1': ("All Children", 0, 10),
+                    '2': ("Excellent", 9, 10),
+                    '3': ("Nice", 7, 8),
+                    '4': ("Mean", 4, 6),
+                    '5': ("Naughty", 0, 3)
+                }
+
+                if wish_option == '6':
+                    continue
+
+                elif wish_option in categories:
+                    category, minimum, maximum = categories[wish_option]
+
+                    con = sqlite3.connect("toyroster.db")
+                    cur = con.cursor()
+
+                    cur.execute("ATTACH DATABASE 'list.db' AS children_db")
+
+                    cur.execute("""
+                        SELECT
+                            children_db.list.name,
+                            children_db.list.niceness_rating,
+                            children_db.list.toy_wanted,
+                            toys.stock
+                        FROM children_db.list
+                        LEFT JOIN toys
+                        ON LOWER(TRIM(children_db.list.toy_wanted))
+                        = LOWER(TRIM(toys.name))
+                        WHERE children_db.list.niceness_rating BETWEEN ? AND ?
+                        ORDER BY children_db.list.niceness_rating DESC
+                    """, (minimum, maximum))
+
+                    results = cur.fetchall()
+
+                    print(f"\n=== {category} ===\n")
+
+                    if not results:
+                        print("No children found in this category.")
+
+                    for row in results:
+                        name, rating, toy, stock = row
+
+                        if rating >= 7:
+                            eligibility = "Worthy"
                         else:
-                            category = "Very Bad"
+                            eligibility = "Not Worthy"
 
-                        print(row["Name"], "|",
-                              category, "|",
-                              row["Toy_Wanted"])
+                        if stock is None:
+                            availability = "Toy not in inventory"
+                        elif stock == 0:
+                            availability = "Out of stock"
+                        else:
+                            availability = f"In stock ({stock})"
+
+                        print("--------------------------------")
+                        print(f"Name: {name}")
+                        print(f"Niceness Rating: {rating}/10")
+                        print(f"Requested Toy: {toy}")
+                        print(f"Eligibility: {eligibility}")
+                        print(f"Availability: {availability}")
+
+                    con.close()
+
+                else:
+                    print("Invalid option.")
 
             elif option == '4' or option == 'Return to Directory':
                 print("Returning to Directory...")
